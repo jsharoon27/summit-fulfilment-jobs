@@ -1,0 +1,13 @@
+node_modules/
+npm-debug.log*
+
+coverage/
+.nyc_output/
+
+var/
+*.db
+*.db-wal
+*.db-shm
+
+.env
+.DS_Store
