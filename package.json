@@ -1,0 +1,33 @@
+{
+  "name": "summit-fulfilment-jobs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fulfilment as durable state: interrupted work resumes rather than duplicating a shipment, a notification or a refund.",
+  "license": "MIT",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-reporter=spec",
+    "lint": "eslint src test scripts",
+    "check": "npm run lint && npm test",
+    "migrate": "node scripts/manage.js migrate",
+    "routes": "node scripts/manage.js routes"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "eslint": "10.9.1",
+    "supertest": "7.2.2"
+  },
+  "keywords": [
+    "fulfilment",
+    "logistics",
+    "nodejs",
+    "jobs",
+    "webhooks"
+  ]
+}
