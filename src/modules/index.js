@@ -8,8 +8,18 @@
  * two cannot drift apart.
  */
 
+const warehousesRepository = require('./warehouses/repository');
+const warehousesRoutes = require('./warehouses/routes');
 
 const REGISTRY = Object.freeze([
+  {
+    name: 'warehouses',
+    entity: 'Warehouse',
+    route: warehousesRoutes.ROUTE,
+    build: warehousesRoutes.build,
+    createTable: warehousesRepository.CREATE_TABLE,
+    dependsOn: [],
+  },
 ]);
 
 /** DDL steps in dependency order, one per module. */
