@@ -10,6 +10,8 @@
 
 const warehousesRepository = require('./warehouses/repository');
 const warehousesRoutes = require('./warehouses/routes');
+const carriersRepository = require('./carriers/repository');
+const carriersRoutes = require('./carriers/routes');
 
 const REGISTRY = Object.freeze([
   {
@@ -18,6 +20,14 @@ const REGISTRY = Object.freeze([
     route: warehousesRoutes.ROUTE,
     build: warehousesRoutes.build,
     createTable: warehousesRepository.CREATE_TABLE,
+    dependsOn: [],
+  },
+  {
+    name: 'carriers',
+    entity: 'Carrier',
+    route: carriersRoutes.ROUTE,
+    build: carriersRoutes.build,
+    createTable: carriersRepository.CREATE_TABLE,
     dependsOn: [],
   },
 ]);
