@@ -9,6 +9,7 @@
  */
 
 const { WarehouseService } = require('../../src/modules/warehouses/service');
+const { CarrierService } = require('../../src/modules/carriers/service');
 
 let sequence = 0;
 
@@ -54,7 +55,33 @@ function createWarehous(connection, clock = null, overrides = {}) {
   return service.create(warehousPayload(overrides));
 }
 
+/** Minimal valid creation payload for a carrier. */
+function carrierPayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    code: `code-${seq}`,
+    name: `name-${seq}`,
+    integration: 'api',
+    tracking_url_template: `tracking-url-template-${seq}`,
+    max_weight_grams: 12,
+    max_parcel_value_cents: 2500,
+    sla_hours: 12,
+    supports_signature: true,
+    supports_insurance: true,
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a carrier, materialising its references first. */
+function createCarrier(connection, clock = null, overrides = {}) {
+  const service = new CarrierService(connection, { clock });
+  return service.create(carrierPayload(overrides));
+}
+
 module.exports = {
+  carrierPayload,
+  createCarrier,
   createWarehous,
   nextSeq,
   resetSequence,
