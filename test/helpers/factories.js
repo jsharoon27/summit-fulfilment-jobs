@@ -10,6 +10,7 @@
 
 const { WarehouseService } = require('../../src/modules/warehouses/service');
 const { CarrierService } = require('../../src/modules/carriers/service');
+const { JobRunService } = require('../../src/modules/job_runs/service');
 
 let sequence = 0;
 
@@ -79,10 +80,36 @@ function createCarrier(connection, clock = null, overrides = {}) {
   return service.create(carrierPayload(overrides));
 }
 
+/** Minimal valid creation payload for a job_run. */
+function jobRunPayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    name: `name-${seq}`,
+    run_key: `run-key-${seq}`,
+    trigger: 'schedule',
+    started_at: '2016-09-06T12:00:00Z',
+    processed: 1,
+    succeeded_count: 1,
+    failed_count: 1,
+    duration_ms: 1,
+    attempt: 2,
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a job_run, materialising its references first. */
+function createJobRun(connection, clock = null, overrides = {}) {
+  const service = new JobRunService(connection, { clock });
+  return service.create(jobRunPayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
+  createJobRun,
   createWarehous,
+  jobRunPayload,
   nextSeq,
   resetSequence,
   warehousPayload,
