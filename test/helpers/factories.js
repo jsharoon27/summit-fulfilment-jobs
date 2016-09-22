@@ -12,6 +12,7 @@ const { WarehouseService } = require('../../src/modules/warehouses/service');
 const { CarrierService } = require('../../src/modules/carriers/service');
 const { JobRunService } = require('../../src/modules/job_runs/service');
 const { ShipmentService } = require('../../src/modules/shipments/service');
+const { PackageService } = require('../../src/modules/packages/service');
 
 let sequence = 0;
 
@@ -134,14 +135,42 @@ function createShipment(connection, clock = null, overrides = {}) {
   return service.create(shipmentPayload(overrides));
 }
 
+/** Minimal valid creation payload for a package. */
+function packagePayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    shipment_id: null,
+    sequence: 12,
+    tracking_number: `tracking-number-${seq}`,
+    length_mm: 2,
+    width_mm: 2,
+    height_mm: 2,
+    weight_grams: 12,
+    dimensional_weight_grams: 1,
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a package, materialising its references first. */
+function createPackage(connection, clock = null, overrides = {}) {
+  if (overrides.shipment_id === undefined) {
+    overrides.shipment_id = createShipment(connection, clock).id;
+  }
+  const service = new PackageService(connection, { clock });
+  return service.create(packagePayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
   createJobRun,
+  createPackage,
   createShipment,
   createWarehous,
   jobRunPayload,
   nextSeq,
+  packagePayload,
   resetSequence,
   shipmentPayload,
   warehousPayload,
