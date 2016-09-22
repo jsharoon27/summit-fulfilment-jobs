@@ -16,6 +16,8 @@ const job_runsRepository = require('./job_runs/repository');
 const job_runsRoutes = require('./job_runs/routes');
 const shipmentsRepository = require('./shipments/repository');
 const shipmentsRoutes = require('./shipments/routes');
+const packagesRepository = require('./packages/repository');
+const packagesRoutes = require('./packages/routes');
 
 const REGISTRY = Object.freeze([
   {
@@ -49,6 +51,14 @@ const REGISTRY = Object.freeze([
     build: shipmentsRoutes.build,
     createTable: shipmentsRepository.CREATE_TABLE,
     dependsOn: ['warehouses', 'carriers'],
+  },
+  {
+    name: 'packages',
+    entity: 'Package',
+    route: packagesRoutes.ROUTE,
+    build: packagesRoutes.build,
+    createTable: packagesRepository.CREATE_TABLE,
+    dependsOn: ['shipments'],
   },
 ]);
 
