@@ -13,6 +13,7 @@ const { CarrierService } = require('../../src/modules/carriers/service');
 const { JobRunService } = require('../../src/modules/job_runs/service');
 const { ShipmentService } = require('../../src/modules/shipments/service');
 const { PackageService } = require('../../src/modules/packages/service');
+const { PickTaskService } = require('../../src/modules/pick_tasks/service');
 
 let sequence = 0;
 
@@ -161,16 +162,46 @@ function createPackage(connection, clock = null, overrides = {}) {
   return service.create(packagePayload(overrides));
 }
 
+/** Minimal valid creation payload for a pick_task. */
+function pickTaskPayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    shipment_id: null,
+    warehouse_id: null,
+    priority: 'low',
+    zone: `zone-${seq}`,
+    requested_units: 2,
+    picked_units: 1,
+    queued_at: '2016-09-06T12:00:00Z',
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a pick_task, materialising its references first. */
+function createPickTask(connection, clock = null, overrides = {}) {
+  if (overrides.shipment_id === undefined) {
+    overrides.shipment_id = createShipment(connection, clock).id;
+  }
+  if (overrides.warehouse_id === undefined) {
+    overrides.warehouse_id = createWarehous(connection, clock).id;
+  }
+  const service = new PickTaskService(connection, { clock });
+  return service.create(pickTaskPayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
   createJobRun,
   createPackage,
+  createPickTask,
   createShipment,
   createWarehous,
   jobRunPayload,
   nextSeq,
   packagePayload,
+  pickTaskPayload,
   resetSequence,
   shipmentPayload,
   warehousPayload,
