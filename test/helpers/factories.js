@@ -14,6 +14,7 @@ const { JobRunService } = require('../../src/modules/job_runs/service');
 const { ShipmentService } = require('../../src/modules/shipments/service');
 const { PackageService } = require('../../src/modules/packages/service');
 const { PickTaskService } = require('../../src/modules/pick_tasks/service');
+const { RateQuoteService } = require('../../src/modules/rate_quotes/service');
 
 let sequence = 0;
 
@@ -190,18 +191,50 @@ function createPickTask(connection, clock = null, overrides = {}) {
   return service.create(pickTaskPayload(overrides));
 }
 
+/** Minimal valid creation payload for a rate_quote. */
+function rateQuotePayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    shipment_id: null,
+    carrier_id: null,
+    service_code: `service-code-${seq}`,
+    amount_cents: 2500,
+    currency: `currency-${seq}`,
+    transit_days: 1,
+    quoted_at: '2016-09-06T12:00:00Z',
+    expires_at: '2016-09-06T12:00:00Z',
+    is_negotiated: true,
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a rate_quote, materialising its references first. */
+function createRateQuote(connection, clock = null, overrides = {}) {
+  if (overrides.shipment_id === undefined) {
+    overrides.shipment_id = createShipment(connection, clock).id;
+  }
+  if (overrides.carrier_id === undefined) {
+    overrides.carrier_id = createCarrier(connection, clock).id;
+  }
+  const service = new RateQuoteService(connection, { clock });
+  return service.create(rateQuotePayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
   createJobRun,
   createPackage,
   createPickTask,
+  createRateQuote,
   createShipment,
   createWarehous,
   jobRunPayload,
   nextSeq,
   packagePayload,
   pickTaskPayload,
+  rateQuotePayload,
   resetSequence,
   shipmentPayload,
   warehousPayload,
