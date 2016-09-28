@@ -22,6 +22,8 @@ const pick_tasksRepository = require('./pick_tasks/repository');
 const pick_tasksRoutes = require('./pick_tasks/routes');
 const rate_quotesRepository = require('./rate_quotes/repository');
 const rate_quotesRoutes = require('./rate_quotes/routes');
+const returnsRepository = require('./returns/repository');
+const returnsRoutes = require('./returns/routes');
 
 const REGISTRY = Object.freeze([
   {
@@ -79,6 +81,14 @@ const REGISTRY = Object.freeze([
     build: rate_quotesRoutes.build,
     createTable: rate_quotesRepository.CREATE_TABLE,
     dependsOn: ['shipments', 'carriers'],
+  },
+  {
+    name: 'returns',
+    entity: 'Return',
+    route: returnsRoutes.ROUTE,
+    build: returnsRoutes.build,
+    createTable: returnsRepository.CREATE_TABLE,
+    dependsOn: ['shipments'],
   },
 ]);
 
