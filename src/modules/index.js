@@ -24,6 +24,8 @@ const rate_quotesRepository = require('./rate_quotes/repository');
 const rate_quotesRoutes = require('./rate_quotes/routes');
 const returnsRepository = require('./returns/repository');
 const returnsRoutes = require('./returns/routes');
+const notificationsRepository = require('./notifications/repository');
+const notificationsRoutes = require('./notifications/routes');
 
 const REGISTRY = Object.freeze([
   {
@@ -88,6 +90,14 @@ const REGISTRY = Object.freeze([
     route: returnsRoutes.ROUTE,
     build: returnsRoutes.build,
     createTable: returnsRepository.CREATE_TABLE,
+    dependsOn: ['shipments'],
+  },
+  {
+    name: 'notifications',
+    entity: 'Notification',
+    route: notificationsRoutes.ROUTE,
+    build: notificationsRoutes.build,
+    createTable: notificationsRepository.CREATE_TABLE,
     dependsOn: ['shipments'],
   },
 ]);
