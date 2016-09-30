@@ -16,6 +16,7 @@ const { PackageService } = require('../../src/modules/packages/service');
 const { PickTaskService } = require('../../src/modules/pick_tasks/service');
 const { RateQuoteService } = require('../../src/modules/rate_quotes/service');
 const { ReturnService } = require('../../src/modules/returns/service');
+const { NotificationService } = require('../../src/modules/notifications/service');
 
 let sequence = 0;
 
@@ -247,10 +248,35 @@ function createReturn(connection, clock = null, overrides = {}) {
   return service.create(returnPayload(overrides));
 }
 
+/** Minimal valid creation payload for a notification. */
+function notificationPayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    shipment_id: null,
+    channel: 'email',
+    template: `template-${seq}`,
+    recipient_hash: `recipient-hash-${seq}`,
+    attempt: 2,
+    queued_at: '2016-09-06T12:00:00Z',
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a notification, materialising its references first. */
+function createNotification(connection, clock = null, overrides = {}) {
+  if (overrides.shipment_id === undefined) {
+    overrides.shipment_id = createShipment(connection, clock).id;
+  }
+  const service = new NotificationService(connection, { clock });
+  return service.create(notificationPayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
   createJobRun,
+  createNotification,
   createPackage,
   createPickTask,
   createRateQuote,
@@ -259,6 +285,7 @@ module.exports = {
   createWarehous,
   jobRunPayload,
   nextSeq,
+  notificationPayload,
   packagePayload,
   pickTaskPayload,
   rateQuotePayload,
