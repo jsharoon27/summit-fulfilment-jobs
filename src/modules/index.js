@@ -26,6 +26,8 @@ const returnsRepository = require('./returns/repository');
 const returnsRoutes = require('./returns/routes');
 const notificationsRepository = require('./notifications/repository');
 const notificationsRoutes = require('./notifications/routes');
+const outbound_webhooksRepository = require('./outbound_webhooks/repository');
+const outbound_webhooksRoutes = require('./outbound_webhooks/routes');
 
 const REGISTRY = Object.freeze([
   {
@@ -98,6 +100,14 @@ const REGISTRY = Object.freeze([
     route: notificationsRoutes.ROUTE,
     build: notificationsRoutes.build,
     createTable: notificationsRepository.CREATE_TABLE,
+    dependsOn: ['shipments'],
+  },
+  {
+    name: 'outbound_webhooks',
+    entity: 'OutboundWebhook',
+    route: outbound_webhooksRoutes.ROUTE,
+    build: outbound_webhooksRoutes.build,
+    createTable: outbound_webhooksRepository.CREATE_TABLE,
     dependsOn: ['shipments'],
   },
 ]);
