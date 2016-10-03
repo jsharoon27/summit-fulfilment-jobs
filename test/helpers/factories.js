@@ -17,6 +17,7 @@ const { PickTaskService } = require('../../src/modules/pick_tasks/service');
 const { RateQuoteService } = require('../../src/modules/rate_quotes/service');
 const { ReturnService } = require('../../src/modules/returns/service');
 const { NotificationService } = require('../../src/modules/notifications/service');
+const { OutboundWebhookService } = require('../../src/modules/outbound_webhooks/service');
 
 let sequence = 0;
 
@@ -272,11 +273,38 @@ function createNotification(connection, clock = null, overrides = {}) {
   return service.create(notificationPayload(overrides));
 }
 
+/** Minimal valid creation payload for a outbound_webhook. */
+function outboundWebhookPayload(overrides = {}) {
+  const seq = overrides.seq === undefined ? nextSeq() : overrides.seq;
+  const { seq: _ignored, ...rest } = overrides;
+  const payload = {
+    shipment_id: null,
+    endpoint_url: `endpoint-url-${seq}`,
+    event_type: `event-type-${seq}`,
+    signature: `signature-${seq}`,
+    attempt: 2,
+    max_attempts: 2,
+    first_queued_at: '2016-09-06T12:00:00Z',
+    next_attempt_at: '2016-09-06T12:00:00Z',
+  };
+  return prune(Object.assign(payload, rest));
+}
+
+/** Create a outbound_webhook, materialising its references first. */
+function createOutboundWebhook(connection, clock = null, overrides = {}) {
+  if (overrides.shipment_id === undefined) {
+    overrides.shipment_id = createShipment(connection, clock).id;
+  }
+  const service = new OutboundWebhookService(connection, { clock });
+  return service.create(outboundWebhookPayload(overrides));
+}
+
 module.exports = {
   carrierPayload,
   createCarrier,
   createJobRun,
   createNotification,
+  createOutboundWebhook,
   createPackage,
   createPickTask,
   createRateQuote,
@@ -286,6 +314,7 @@ module.exports = {
   jobRunPayload,
   nextSeq,
   notificationPayload,
+  outboundWebhookPayload,
   packagePayload,
   pickTaskPayload,
   rateQuotePayload,
