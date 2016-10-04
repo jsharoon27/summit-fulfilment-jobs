@@ -1,0 +1,9 @@
+.git
+.github
+test
+docs
+node_modules
+var
+*.db
+coverage
+*.md
